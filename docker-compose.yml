@@ -1,0 +1,31 @@
+
+
+services:
+  pcap-ids-extractor:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: pcap-ids-extractor
+    volumes:
+      # Mount PCAP files directory
+      - ./data/pcap:/app/data/pcap:ro
+      # Mount output directory
+      - ./data/output:/app/data/output
+      # Mount models directory
+      - ./models:/app/models:ro
+      # Mount scripts (for development)
+      - ./scripts:/app/scripts:ro
+      - ./config:/app/config:ro
+    environment:
+      - TZ=UTC
+      - JAVA_OPTS=-Xmx4g
+    working_dir: /app
+    command: /bin/bash
+    stdin_open: true
+    tty: true
+    networks:
+      - ids-network
+
+networks:
+  ids-network:
+    driver: bridge

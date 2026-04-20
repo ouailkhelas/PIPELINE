@@ -1,0 +1,142 @@
+# Feature Mapping Configuration
+# Maps CICFlowMeter features to NIDD 5G features
+
+feature_mapping:
+  # TCP Base features
+  SrcTCPBase:
+    cic_features: ["Init_Win_bytes_forward", "Fwd_PSH_Flags", "Fwd_URG_Flags"]
+    computation: "weighted_sum"
+    weights: [0.6, 0.25, 0.15]
+    description: "Source TCP baseline characteristics"
+  
+  DstTCPBase:
+    cic_features: ["Init_Win_bytes_backward", "Bwd_PSH_Flags", "Bwd_URG_Flags"]
+    computation: "weighted_sum"
+    weights: [0.6, 0.25, 0.15]
+    description: "Destination TCP baseline characteristics"
+  
+  # TTL features
+  sTtl:
+    cic_features: ["min_ttl"]
+    computation: "direct"
+    description: "Source Time To Live"
+  
+  dTtl:
+    cic_features: ["max_ttl"]
+    computation: "direct"
+    description: "Destination Time To Live"
+  
+  # Hops (calculated from TTL)
+  sHops:
+    cic_features: ["min_ttl"]
+    computation: "hops_from_ttl"
+    max_ttl: 64
+    description: "Source hops (64 - min_ttl)"
+  
+  dHops:
+    cic_features: ["max_ttl"]
+    computation: "hops_from_ttl"
+    max_ttl: 64
+    description: "Destination hops (64 - max_ttl)"
+  
+  # Packet size features
+  sMeanPktSz:
+    cic_features: ["Fwd_Packet_Length_Mean"]
+    computation: "direct"
+    description: "Source mean packet size"
+  
+  dMeanPktSz:
+    cic_features: ["Bwd_Packet_Length_Mean"]
+    computation: "direct"
+    description: "Destination mean packet size"
+  
+  # Byte features
+  SrcBytes:
+    cic_features: ["Total_Fwd_Packets", "Fwd_Packet_Length_Mean"]
+    computation: "multiply"
+    description: "Source total bytes"
+  
+  DstBytes:
+    cic_features: ["Total_Backward_Packets", "Bwd_Packet_Length_Mean"]
+    computation: "multiply"
+    description: "Destination total bytes"
+  
+  TotBytes:
+    cic_features: ["Total_Length_of_Fwd_Packets", "Total_Length_of_Bwd_Packets"]
+    computation: "sum"
+    description: "Total bytes in flow"
+  
+  # Window size features
+  SrcWin:
+    cic_features: ["Init_Win_bytes_forward"]
+    computation: "direct"
+    description: "Source window size"
+  
+  DstWin:
+    cic_features: ["Init_Win_bytes_backward"]
+    computation: "direct"
+    description: "Destination window size"
+  
+  # Rate features
+  Rate:
+    cic_features: ["Flow_Bytes/s"]
+    computation: "direct"
+    description: "Flow rate"
+  
+  SrcRate:
+    cic_features: ["Fwd_Packets/s"]
+    computation: "direct"
+    description: "Source packet rate"
+  
+  # TCP flags
+  SynAck:
+    cic_features: ["SYN_Flag_Count", "ACK_Flag_Count"]
+    computation: "sum"
+    description: "SYN and ACK flag count"
+  
+  AckDat:
+    cic_features: ["ACK_Flag_Count", "Fwd_PSH_Flags"]
+    computation: "weighted_sum"
+    weights: [0.7, 0.3]
+    description: "ACK with data"
+  
+  # RTT features
+  TcpRtt:
+    cic_features: ["Flow_IAT_Mean"]
+    computation: "direct"
+    description: "TCP Round Trip Time approximation"
+  
+  # Load feature
+  Load:
+    cic_features: ["Flow_Bytes/s", "Flow_Packets/s"]
+    computation: "ratio"
+    description: "Average bytes per packet"
+  
+  # Packet count
+  DstPkts:
+    cic_features: ["Total_Backward_Packets"]
+    computation: "direct"
+    description: "Destination packet count"
+
+# Default values for missing features
+default_values:
+  SrcTCPBase: 0
+  sTtl: 64
+  sMeanPktSz: 0
+  SrcBytes: 0
+  TotBytes: 0
+  sHops: 0
+  AckDat: 0
+  Rate: 0
+  TcpRtt: 0
+  SrcWin: 0
+  DstBytes: 0
+  dMeanPktSz: 0
+  dHops: 0
+  DstTCPBase: 0
+  SynAck: 0
+  dTtl: 64
+  DstWin: 0
+  Load: 0
+  DstPkts: 0
+  SrcRate: 0
